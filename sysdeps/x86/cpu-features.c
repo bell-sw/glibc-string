@@ -31,6 +31,7 @@
 #include <cacheinfo.h>
 #include <dl-cacheinfo.h>
 #include <dl-hwcap2.h>
+#include <gcc-macros.h>
 
 static uint64_t _dl_hwcap __attribute__ ((nocommon));
 static const char *_dl_platform;
@@ -1105,6 +1106,10 @@ no_cpuid:
 	       TUNABLE_CALLBACK (set_prefer_map_32bit_exec));
 #endif
 #endif /* HAVE_TUNABLES */
+
+  /* Do not add the logic to disable XSAVE/XSAVEC if this glibc build
+     requires AVX and therefore XSAVE or XSAVEC support.  */
+#ifndef GCCMACRO__AVX__
   bool disable_xsave_features = false;
 
   if (!CPU_FEATURE_USABLE_P (cpu_features, OSXSAVE))
@@ -1158,6 +1163,7 @@ no_cpuid:
 
       CPU_FEATURE_UNSET (cpu_features, FMA4);
     }
+#endif
 
 #ifdef __x86_64__
   GLRO(dl_hwcap) = HWCAP_X86_64;
