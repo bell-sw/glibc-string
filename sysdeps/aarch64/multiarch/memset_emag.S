@@ -1,5 +1,5 @@
 /* Optimized memset for AmpereComputing emag processor.
-   Copyright (C) 2018-2024 Free Software Foundation, Inc.
+   Copyright (C) 2018-2026 Free Software Foundation, Inc.
 
    This file is part of the GNU C Library.
 
@@ -18,7 +18,6 @@
    <https://www.gnu.org/licenses/>.  */
 
 #include <sysdep.h>
-#include "memset-reg.h"
 
 /* Assumptions:
  *
@@ -26,10 +25,14 @@
  *
  */
 
-ENTRY (__memset_emag)
+#define dstin	x0
+#define val	x1
+#define valw	w1
+#define count	x2
+#define dst	x3
+#define dstend	x4
 
-	PTR_ARG (0)
-	SIZE_ARG (2)
+ENTRY (__memset_emag)
 
 	bfi	valw, valw, 8, 8
 	bfi	valw, valw, 16, 16

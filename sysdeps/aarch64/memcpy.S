@@ -1,5 +1,5 @@
 /* Generic optimized memcpy using SIMD.
-   Copyright (C) 2012-2024 Free Software Foundation, Inc.
+   Copyright (C) 2012-2026 Free Software Foundation, Inc.
 
    This file is part of the GNU C Library.
 
@@ -70,10 +70,6 @@
    from the end.  */
 
 ENTRY (MEMCPY)
-	PTR_ARG (0)
-	PTR_ARG (1)
-	SIZE_ARG (2)
-
 	add	srcend, src, count
 	add	dstend, dstin, count
 	cmp	count, 128
@@ -187,10 +183,6 @@ libc_hidden_builtin_def (MEMCPY)
 
 
 ENTRY (MEMMOVE)
-	PTR_ARG (0)
-	PTR_ARG (1)
-	SIZE_ARG (2)
-
 	add	srcend, src, count
 	add	dstend, dstin, count
 	cmp	count, 128

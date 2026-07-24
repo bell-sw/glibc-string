@@ -1,5 +1,5 @@
 /* Optimized memset for Huawei Kunpeng processor.
-   Copyright (C) 2012-2024 Free Software Foundation, Inc.
+   Copyright (C) 2012-2026 Free Software Foundation, Inc.
 
    This file is part of the GNU C Library.
 
@@ -18,7 +18,6 @@
    <https://www.gnu.org/licenses/>.  */
 
 #include <sysdep.h>
-#include <sysdeps/aarch64/memset-reg.h>
 
 /* Assumptions:
  *
@@ -26,10 +25,13 @@
  *
  */
 
-ENTRY (__memset_kunpeng)
+#define dstin	x0
+#define valw	w1
+#define count	x2
+#define dst	x3
+#define dstend	x4
 
-	PTR_ARG (0)
-	SIZE_ARG (2)
+ENTRY (__memset_kunpeng)
 
 	dup	v0.16B, valw
 	add	dstend, dstin, count

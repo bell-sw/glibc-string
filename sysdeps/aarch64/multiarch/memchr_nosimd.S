@@ -1,6 +1,6 @@
 /* memchr - find a character in a memory zone using base integer registers
 
-   Copyright (C) 2018-2024 Free Software Foundation, Inc.
+   Copyright (C) 2018-2026 Free Software Foundation, Inc.
 
    This file is part of the GNU C Library.
 
@@ -59,9 +59,6 @@
 
 
 ENTRY (__memchr_nosimd)
-
-	PTR_ARG (0)
-	SIZE_ARG (2)
 
 	/* Do not dereference srcin if no bytes to compare. */
 	cbz	cntin, L(none_chr)
