@@ -1,5 +1,6 @@
-/* A Thunderx Optimized memcpy implementation for AARCH64.
-   Copyright (C) 2017-2024 Free Software Foundation, Inc.
+/* A oryon-1 core Optimized memcpy implementation for AARCH64.
+   Copyright (C) 2017-2026 Free Software Foundation, Inc.
+   Copyright The GNU Toolchain Authors.
 
    This file is part of the GNU C Library.
 
@@ -16,11 +17,6 @@
    You should have received a copy of the GNU Lesser General Public
    License along with the GNU C Library; if not, see
    <https://www.gnu.org/licenses/>.  */
-
-/* The actual code in this memcpy and memmove should be identical to the
-   generic version except for the code under '#ifdef THUNDERX'.  This is
-   to make is easier to keep this version and the generic version in sync
-   for changes that are not specific to thunderx.  */
 
 #include <sysdep.h>
 
@@ -65,11 +61,7 @@
    Overlapping large forward memmoves use a loop that copies backwards.
 */
 
-ENTRY (__memmove_thunderx)
-
-	PTR_ARG (0)
-	PTR_ARG (1)
-	SIZE_ARG (2)
+ENTRY (__memmove_oryon1)
 
 	sub	tmp1, dstin, src
 	cmp	count, 96
@@ -77,15 +69,10 @@ ENTRY (__memmove_thunderx)
 	b.lo	L(move_long)
 
 	/* Common case falls through into memcpy.  */
-END (__memmove_thunderx)
+END (__memmove_oryon1)
 
-ENTRY (__memcpy_thunderx)
+ENTRY (__memcpy_oryon1)
 
-	PTR_ARG (0)
-	PTR_ARG (1)
-	SIZE_ARG (2)
-
-	prfm	PLDL1KEEP, [src]
 	add	srcend, src, count
 	add	dstend, dstin, count
 	cmp	count, 16
@@ -108,7 +95,7 @@ ENTRY (__memcpy_thunderx)
 	stp	D_l, D_h, [dstend, -16]
 	ret
 
-	.p2align 4
+	.p2align 6
 	/* Small copies: 0..16 bytes.  */
 L(copy16):
 	cmp	count, 8
@@ -118,7 +105,7 @@ L(copy16):
 	str	A_l, [dstin]
 	str	A_h, [dstend, -8]
 	ret
-	.p2align 4
+	.p2align 6
 1:
 	tbz	count, 2, 1f
 	ldr	A_lw, [src]
@@ -140,7 +127,7 @@ L(copy16):
 	strb	A_hw, [dstend, -1]
 2:	ret
 
-	.p2align 4
+	.p2align 6
 	/* Copy 64..96 bytes.  Copy 64 bytes from the start and
 	   32 bytes from the end.  */
 L(copy96):
@@ -162,47 +149,48 @@ L(copy96):
 	   to copy, so copy 16 bytes unaligned and then align.  The loop
 	   copies 64 bytes per iteration and prefetches one iteration ahead.  */
 
-	.p2align 4
+	.p2align 6
 L(copy_long):
 
-	/* On thunderx, large memcpy's are helped by software prefetching.
-	   This loop is identical to the one below it but with prefetching
-	   instructions included.  For loops that are less than 32768 bytes,
-	   the prefetching does not help and slow the code down so we only
-	   use the prefetching loop for the largest memcpys.  */
+	/* On oryon1 cores, large memcpy's are helped by using ldnp/stnp.
+	   This loop is identical to the one below it but using ldnp/stnp
+	   instructions.  For loops that are less than 32768 bytes,
+	   the ldnp/stnp instructions will not help and will cause a slow
+	   down so only use the ldnp/stnp loop for the largest sizes.  */
 
 	cmp	count, #32768
-	b.lo	L(copy_long_without_prefetch)
+	b.lo	L(copy_long_without_nontemp)
 	and	tmp1, dstin, 15
 	bic	dst, dstin, 15
-	ldp	D_l, D_h, [src]
+	ldnp	D_l, D_h, [src]
 	sub	src, src, tmp1
-	prfm	pldl1strm, [src, 384]
 	add	count, count, tmp1	/* Count is now 16 too large.  */
-	ldp	A_l, A_h, [src, 16]
-	stp	D_l, D_h, [dstin]
-	ldp	B_l, B_h, [src, 32]
-	ldp	C_l, C_h, [src, 48]
-	ldp	D_l, D_h, [src, 64]!
+	ldnp	A_l, A_h, [src, 16]
+	stnp	D_l, D_h, [dstin]
+	ldnp	B_l, B_h, [src, 32]
+	ldnp	C_l, C_h, [src, 48]
+	ldnp	D_l, D_h, [src, 64]
+	add	src, src, #64
 	subs	count, count, 128 + 16	/* Test and readjust count.  */
 
-L(prefetch_loop64):
+L(nontemp_loop64):
 	tbz	src, #6, 1f
-	prfm	pldl1strm, [src, 512]
 1:
-	stp	A_l, A_h, [dst, 16]
-	ldp	A_l, A_h, [src, 16]
-	stp	B_l, B_h, [dst, 32]
-	ldp	B_l, B_h, [src, 32]
-	stp	C_l, C_h, [dst, 48]
-	ldp	C_l, C_h, [src, 48]
-	stp	D_l, D_h, [dst, 64]!
-	ldp	D_l, D_h, [src, 64]!
+	stnp	A_l, A_h, [dst, 16]
+	ldnp	A_l, A_h, [src, 16]
+	stnp	B_l, B_h, [dst, 32]
+	ldnp	B_l, B_h, [src, 32]
+	stnp	C_l, C_h, [dst, 48]
+	ldnp	C_l, C_h, [src, 48]
+	stnp	D_l, D_h, [dst, 64]
+	ldnp	D_l, D_h, [src, 64]
+	add	src, src, #64
+	add	dst, dst, #64
 	subs	count, count, 64
-	b.hi	L(prefetch_loop64)
+	b.hi	L(nontemp_loop64)
 	b	L(last64)
 
-L(copy_long_without_prefetch):
+L(copy_long_without_nontemp):
 
 	and	tmp1, dstin, 15
 	bic	dst, dstin, 15
@@ -246,7 +234,7 @@ L(last64):
 	stp	C_l, C_h, [dstend, -16]
 	ret
 
-	.p2align 4
+	.p2align 6
 L(move_long):
 	cbz	tmp1, 3f
 
@@ -302,4 +290,4 @@ L(move_long):
 	stp	C_l, C_h, [dstin]
 3:	ret
 
-END (__memcpy_thunderx)
+END (__memcpy_oryon1)

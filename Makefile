@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
-# Copyright (c) 2021-2024, BELLSOFT. All rights reserved.
+# Copyright (c) 2021-2026, BELLSOFT. All rights reserved.
 
 LIB_NAME := libglibc-string
 LIB_DIR  := lib
@@ -42,6 +42,7 @@ SKIP := $(STR_DIR)/memmove-vec-unaligned-erms.S \
 	$(STR_DIR)/memchr-evex-base.S \
 	$(STR_DIR)/strchr-evex-base.S \
 	$(STR_DIR)/strlen-evex-base.S \
+	$(STR_DIR)/strnlen-evex-base.S \
 	$(STR_DIR)/strrchr-evex-base.S \
 	$(STR_DIR)/strcat-strlen-avx2.h.S \
 	$(STR_DIR)/strcat-strlen-evex.h.S \

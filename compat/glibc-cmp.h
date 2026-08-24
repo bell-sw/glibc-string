@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: LGPL-2.1-or-later */
 /*
- * Copyright (c) 2021-2024, BELLSOFT. All rights reserved.
+ * Copyright (c) 2021-2026, BELLSOFT. All rights reserved.
  *
  * This file provides compatibility macros for building
  * string functions without additional glibc includes.
@@ -8,6 +8,8 @@
 
 #ifndef _GLIBC_CMP_H
 #define _GLIBC_CMP_H
+
+#define GLIBC_STRING 1
 
 #define GLRO(name) _##name
 #define PROCINFO_DECL

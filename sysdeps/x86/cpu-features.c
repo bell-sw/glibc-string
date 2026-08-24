@@ -31,7 +31,6 @@
 #include <cacheinfo.h>
 #include <dl-cacheinfo.h>
 #include <dl-hwcap2.h>
-#include <gcc-macros.h>
 
 static uint64_t _dl_hwcap __attribute__ ((nocommon));
 static const char *_dl_platform;
@@ -332,7 +331,9 @@ update_active (struct cpu_features *cpu_features)
 		= xsave_state_full_size;
 	      cpu_features->xsave_state_full_size
 		= xsave_state_full_size;
+#ifndef GLIBC_STRING
 	      _dl_x86_features_tlsdesc_state_size = xsave_state_full_size;
+#endif
 
 	      /* Check if XSAVEC is available.  */
 	      if (CPU_FEATURES_CPU_P (cpu_features, XSAVEC))

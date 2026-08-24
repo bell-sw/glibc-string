@@ -1103,6 +1103,13 @@ dl_init_cacheinfo (struct cpu_features *cpu_features)
   /* The default threshold to use Enhanced REP STOSB.  */
   unsigned long int rep_stosb_threshold = 2048;
 
+  /* Non-temporal stores are more performant on some hardware above
+     non_temporal_threshold. Currently Prefer_Non_Temporal is set for for both
+     Intel, AMD and Hygon hardware. */
+  unsigned long int memset_non_temporal_threshold = SIZE_MAX;
+  if (!CPU_FEATURES_ARCH_P (cpu_features, Avoid_Non_Temporal_Memset))
+    memset_non_temporal_threshold = non_temporal_threshold;
+
 #if HAVE_TUNABLES
   long int tunable_size;
 
@@ -1115,13 +1122,6 @@ dl_init_cacheinfo (struct cpu_features *cpu_features)
   /* NB: Ignore the default value 0.  */
   if (tunable_size != 0)
     shared = tunable_size;
-
-  /* Non-temporal stores are more performant on some hardware above
-     non_temporal_threshold. Currently Prefer_Non_Temporal is set for for both
-     Intel, AMD and Hygon hardware. */
-  unsigned long int memset_non_temporal_threshold = SIZE_MAX;
-  if (!CPU_FEATURES_ARCH_P (cpu_features, Avoid_Non_Temporal_Memset))
-    memset_non_temporal_threshold = non_temporal_threshold;
 
   tunable_size = TUNABLE_GET (x86_non_temporal_threshold, long int, NULL);
   if (tunable_size > minimum_non_temporal_threshold

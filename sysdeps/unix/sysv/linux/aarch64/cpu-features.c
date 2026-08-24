@@ -139,8 +139,10 @@ init_cpu_features (struct cpu_features *cpu_features)
 
   /* Check if BTI is supported.  */
   cpu_features->bti = GLRO (dl_hwcap2) & HWCAP2_BTI;
+#if HAVE_TUNABLES
   if (cpu_features->bti)
     GLRO (dl_aarch64_bti) = TUNABLE_GET (glibc, cpu, aarch64_bti, uint64_t, 0);
+#endif
 
   /* Setup memory tagging support if the HW and kernel support it, and if
      the user has requested it.  */
@@ -230,12 +232,6 @@ void __print_cpu_diagnostics(void)
 
 	uint64_t midr = cf->midr_el1;
 
-	if (IS_THUNDERX(midr))
-		print_cpu("ThunderX");
-	if (IS_THUNDERX2PA(midr))
-		print_cpu("ThunderX2PA");
-	if (IS_THUNDERX2(midr))
-		print_cpu("ThunderX2");
 	if (IS_NEOVERSE_N1(midr))
 		print_cpu("Neoverse N1");
 	if (IS_NEOVERSE_N2(midr))
@@ -248,6 +244,9 @@ void __print_cpu_diagnostics(void)
 		print_cpu("Kunpeng 920");
 	if (IS_A64FX(midr))
 		print_cpu("A64FX");
+	if (IS_ORYON1(midr))
+		print_cpu("Oryon 1");
+
 
 	printf("aarch64.cpu_features.midr_el1=0x%lx\n", cf->midr_el1);
 	printf("aarch64.cpu_features.zva_size=%u\n", cf->zva_size);

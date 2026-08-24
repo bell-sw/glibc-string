@@ -986,7 +986,7 @@ struct cpu_features
 extern const struct cpu_features *__get_cpu_features (void)
      __attribute__ ((pure));
 
-/*
+#ifndef GLIBC_STRING
 #define __get_cpu_features() _dl_x86_get_cpu_features()
 
 #if IS_IN (rtld) || IS_IN (libc)
@@ -995,19 +995,19 @@ extern const struct cpu_features *__get_cpu_features (void)
    registers.  */
 extern unsigned long int _dl_x86_features_tlsdesc_state_size attribute_hidden;
 #endif
+#endif /* !GLIBC_STRING */
 
-#if defined (_LIBC) && !IS_IN (nonlib)
-*/
+#if !IS_IN (nonlib)
 /* Unused for x86.  */
 # define INIT_ARCH()
-/*
+#ifndef GLIBC_STRING
 # define _dl_x86_get_cpu_features() (&GLRO(dl_x86_cpu_features))
 extern void _dl_x86_init_cpu_features (void) attribute_hidden;
 
 extern void _dl_cet_setup_features (unsigned int)
     attribute_hidden;
+#endif /* !GLIBC_STRING */
 #endif
-*/
 
 #ifdef __x86_64__
 # define HAS_CPUID 1
