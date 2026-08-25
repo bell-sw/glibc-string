@@ -80,13 +80,13 @@ aarch64
   - generic (advanced SIMD, unaligned accesses)
   - A64FX
   - SVE (Linux kernels >= v6.2 or 5.14)
-  - ThunderX
-  - ThunderX2
+  - Oryon 1
   - MOPS
 * `memset`:
   - generic (unaligned accesses)
   - A64FX
   - AmpereComputing eMAG
+  - Oryon 1
   - Kunpeng920
   - ZVA size == 64
   - MOPS
