@@ -80,6 +80,7 @@ struct cpu_features
   bool init_done;
 };
 
-extern struct cpu_features _dl_aarch64_cpu_features;
+extern struct cpu_features _dl_aarch64_cpu_features
+  attribute_hidden;
 
 #endif /* _CPU_FEATURES_AARCH64_H  */
