@@ -31,7 +31,6 @@
 #include <cacheinfo.h>
 #include <dl-cacheinfo.h>
 #include <dl-hwcap2.h>
-#include <gcc-macros.h>
 
 static uint64_t _dl_hwcap __attribute__ ((nocommon));
 static const char *_dl_platform;
